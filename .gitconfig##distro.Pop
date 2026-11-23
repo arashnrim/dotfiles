@@ -1,0 +1,15 @@
+[user]
+    name = Arash
+    email = 47273556+arashnrim@users.noreply.github.com
+    signingkey = 903137EB309C4C3DC47D98A80E3D3BAE5F85E6A3
+[credential]
+    helper = /usr/local/bin/git-credential-manager
+    credentialStore = gpg
+[commit]
+    gpgsign = true
+[pull]
+    rebase = true
+[core]
+    autocrlf = input
+[init]
+    defaultBranch = main
