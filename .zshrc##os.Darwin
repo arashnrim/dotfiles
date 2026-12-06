@@ -176,7 +176,7 @@ function dc() (
     git commit -S -m "feat: update content" && 
     git push
 )
-alias dp="(cd ~/Documents/Delta && npx quartz build --serve)"
+alias dp="(cd ~/Documents/Delta && pnpm quartz build --serve)"
 alias ds="(cd ~/Documents/Delta && git status)"
 alias rt="printf '\e[8;24;80t'"
 
