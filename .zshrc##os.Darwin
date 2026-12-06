@@ -126,15 +126,55 @@ unset key
 # Aliases
 # ------------------------------
 
-function dc() (
-  cd ~/Documents/Delta || return
+function unlock-keychain() {
+  local keychain="$HOME/Library/Keychains/login.keychain-db"
 
+  if security show-keychain-info "$keychain" >/dev/null 2>&1; then
+    return 0
+  fi
+
+  if ! security unlock-keychain "$keychain"; then
+    echo "Failed to unlock login keychain."
+    return 1
+  fi
+
+  echo "Login keychain unlocked."
+}
+function dc() (
+  local force=false
+  for arg in "$@"; do
+    case "$arg" in
+      -f|--force) force=true ;;
+      *)
+        echo "Unknown argument: $arg"
+        return 1
+        ;;
+    esac
+  done
+  
+  cd ~/Documents/Delta || return 1
+  unlock-keychain || return 1
+  git fetch --quiet || return 1
+  
+  if [[ -n "$(git log '@{u}..HEAD' --oneline)" ]]; then
+    echo "Pushing outgoing commits..."
+    git push || return 1
+  fi
+  
+  if [[ "$force" == false ]] && ! git diff --cached --quiet; then
+    echo "Existing staged changes detected, aborting."
+    echo "Use 'dc -f' or 'dc --force' to override."
+    return 1
+  fi
+  
   if [[ -z "$(git status --porcelain content/)" ]]; then
-    echo "No changes to commit in content/"
+    echo "No content changes to commit, aborting."
     return
   fi
 
-  git add content && git commit -S -m "feat: update content" && git push
+  git add content && 
+    git commit -S -m "feat: update content" && 
+    git push
 )
 alias dp="(cd ~/Documents/Delta && npx quartz build --serve)"
 alias ds="(cd ~/Documents/Delta && git status)"
@@ -144,21 +184,11 @@ alias rt="printf '\e[8;24;80t'"
 # Installed tools
 # ------------------------------
 
-# nvm
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-
 # GPG
 export GPG_TTY=$(tty)
 
 # Docker
 fpath=(/Users/arashnrim/.docker/completions $fpath)
-
-# pyenv
-export PYENV_ROOT="$HOME/.pyenv"
-[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init - zsh)"
 
 # Hermes Agent command
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
