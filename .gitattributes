@@ -1,0 +1,3 @@
+.gitconfig* linguist-detectable linguist-language=Git-Config
+.zimrc* linguist-language=Shell
+.zshrc* linguist-language=Shell
